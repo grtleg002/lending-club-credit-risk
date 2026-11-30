@@ -129,3 +129,73 @@ Factor = PDO / ln(2)
 - [x] Lending Club 컬럼 중 회수(recoveries 등) 관련 항목이 있는지, LGD 근사에 쓸 수 있는지 (11/30 확인: recoveries, collection_recovery_fee 존재, 8주차에 LGD 근사 가능성 검토)
 - [ ] 사용할 라이브러리의 WoE 부호 정의 (5주차)
 - [ ] 점수 변환의 부호 방향 (7주차)
+
+## 컬럼 이해 (2026-11-30)
+
+### 1. 컬럼을 읽는 기준
+- 모든 컬럼에 "이 값은 언제 정해지는가?"를 묻는다.
+  - 신청 시점에 정해짐 → 입력 후보
+  - 대출 실행 이후에 생김 → 제외 후보 (사후 정보, 누수 위험)
+- 입력(feature) = 모형이 보고 판단하는 컬럼, 정답(target) = 맞히려는 값 (loan_status → 부실 0/1)
+
+### 2. 컬럼명 약어
+| 약어 | 원어 | 뜻 |
+|---|---|---|
+| amnt | amount | 금액 |
+| pymnt | payment | 지불, 상환 |
+| prncp | principal | 원금 |
+| rec | received | 받은 |
+| int | interest | 이자 |
+| inq | inquiries | 신용 조회 |
+| delinq | delinquency | 연체 |
+| acc, tl | account, trade line | 계좌 |
+| rev, revol | revolving | 회전 신용 |
+| bc | bankcard | 은행 카드 |
+| il | installment loan | 분할 상환 대출 |
+| util | utilization | 한도 대비 사용률 |
+| mths, mo | months | 개월 |
+| _d | date | 날짜 |
+| dti | debt-to-income | 소득 대비 부채 비율 |
+| pub_rec | public record | 공공 불량 기록 |
+| derog | derogatory | 나쁜 기록 |
+
+### 3. 시점별 컬럼 분류 (설명서 LCDataDictionary.xlsx 기준)
+- 신청 시점: loan_amnt, term, int_rate, installment, grade, annual_inc, emp_length,
+  home_ownership, verification_status, purpose, dti, fico_range_low/high,
+  earliest_cr_line, delinq_2yrs, inq_last_6mths, open_acc, total_acc, pub_rec, revol_bal, revol_util
+- 실행 이후 (제외 후보): out_prncp, total_pymnt, total_rec_prncp, total_rec_int,
+  total_rec_late_fee, last_pymnt_d, last_pymnt_amnt, last_credit_pull_d,
+  last_fico_range_low/high, recoveries, collection_recovery_fee,
+  debt_settlement_flag, settlement_*
+- 미결정 (4주차 분포 확인 후): hardship_*, grade/sub_grade/int_rate 사용 여부
+- 한계: 설명서는 제3자 사본이며 우리 데이터와 100% 일치하는지 미확인.
+  loan_status 값의 정의는 설명서에 없음.
+
+### 4. FICO
+- 미국의 대표적 신용점수 (300~850, 높을수록 우량). 한국의 KCB, NICE 점수와 같은 역할.
+- fico_range_low/high: 대출 실행 시점의 점수 구간 → 입력 가능
+- last_fico_range_low/high: 마지막으로 조회한 점수 → 사후 정보
+
+### 5. 누수 확인 결과 (범위 내 종료된 대출 589,488건)
+| 구분 | 건수 | 원금회수비율 평균 | 신청 시점 FICO | 마지막 FICO |
+|---|---|---|---|---|
+| Fully Paid | 506,760 | 1.000 (전부 1.0) | 695.6 | 692.3 |
+| Charged Off | 82,728 | 0.421 | 685.1 | 510.3 |
+- 부실률 = 82,728 / 589,488 ≈ 14.0%
+- 원금회수비율은 완납 여부를 그대로 다시 쓴 값이라 입력에 넣으면 정답을 베끼는 것
+- 신청 시점 FICO는 집단 차이가 약 10점, 마지막 FICO는 약 180점 → 후자는 부실의 결과
+- 점검 방법: 컬럼 이름으로 시점 의심 → Good/Bad 집단 비교 → 차이가 비정상적으로 크면 누수 의심
+
+## 범위·부실 정의·분할 보충
+- 2016년 이후 제외: 진행 중 대출이 많아 부실률이 왜곡된다. 진행 중을 정상으로 보면 낮게,
+  종료된 것만 쓰면 높게 나올 수 있다 (후자는 추정, 연도별 부실률로 확인 예정).
+- Charged Off(약 150일) vs Basel(90일): 우리 기준은 부실 인정 시점이 늦다.
+  90~150일 연체 후 회복한 대출은 Good → 부실률이 Basel 기준보다 낮게 나옴.
+  또 90~150일 연체 중인 대출은 진행 상태라 표본에서 빠짐.
+- 시간 분할 이유: 과거로 학습해 미래에 적용하는 운영 상황을 재현하고,
+  무작위 분할 시 모형이 미래 정보를 미리 보는 문제를 막는다.
+
+### 면접용 한 줄
+"마지막 FICO는 대출이 끝난 뒤 조회된 값이라 심사 시점에는 알 수 없습니다.
+부실의 결과로 점수가 내려간 것이므로 모형에 넣으면 정답을 미리 알려 주는 누수가 되고,
+그래서 AUC가 높아도 신뢰할 수 없습니다."
