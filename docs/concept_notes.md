@@ -126,6 +126,6 @@ Factor = PDO / ln(2)
 
 ## 6. 확인할 것
 
-- [ ] Lending Club 컬럼 중 회수(recoveries 등) 관련 항목이 있는지, LGD 근사에 쓸 수 있는지 (2주차)
+- [x] Lending Club 컬럼 중 회수(recoveries 등) 관련 항목이 있는지, LGD 근사에 쓸 수 있는지 (11/30 확인: recoveries, collection_recovery_fee 존재, 8주차에 LGD 근사 가능성 검토)
 - [ ] 사용할 라이브러리의 WoE 부호 정의 (5주차)
 - [ ] 점수 변환의 부호 방향 (7주차)
