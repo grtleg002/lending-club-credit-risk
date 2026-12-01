@@ -159,7 +159,7 @@ Factor = PDO / ln(2)
 | pub_rec | public record | 공공 불량 기록 |
 | derog | derogatory | 나쁜 기록 |
 
-### 3. 시점별 컬럼 분류 (설명서 LCDataDictionary.xlsx 기준)
+### 3. 시점별 컬럼 분류 (제3자 사본 LCDataDictionary.xlsx 참고, repo 미포함)
 - 신청 시점: loan_amnt, term, int_rate, installment, grade, annual_inc, emp_length,
   home_ownership, verification_status, purpose, dti, fico_range_low/high,
   earliest_cr_line, delinq_2yrs, inq_last_6mths, open_acc, total_acc, pub_rec, revol_bal, revol_util
@@ -167,8 +167,10 @@ Factor = PDO / ln(2)
   total_rec_late_fee, last_pymnt_d, last_pymnt_amnt, last_credit_pull_d,
   last_fico_range_low/high, recoveries, collection_recovery_fee,
   debt_settlement_flag, settlement_*
-- 미결정 (4주차 분포 확인 후): hardship_*, grade/sub_grade/int_rate 사용 여부
-- 한계: 설명서는 제3자 사본이며 우리 데이터와 100% 일치하는지 미확인.
+- 제외 확정: hardship_* 14개 (사후 정보, D-009)
+- 미결정 (4주차 분포 확인 후): hardship_flag, grade/sub_grade/int_rate 사용 여부
+- 한계: 공식 설명서가 없고, 참고한 사본은 제3자 자료라 우리 데이터와 100% 일치하는지 미확인.
+  그래서 결측 비율과 상태별·연도별 분포로 교차 확인한다.
   loan_status 값의 정의는 설명서에 없음.
 
 ### 4. FICO
