@@ -169,8 +169,8 @@ Factor = PDO / ln(2)
   total_rec_late_fee, last_pymnt_d, last_pymnt_amnt, last_credit_pull_d,
   last_fico_range_low/high, recoveries, collection_recovery_fee,
   debt_settlement_flag, settlement_*
-- 제외 확정: hardship_* 14개 (사후 정보, D-009)
-- 미결정 (4주차 분포 확인 후): hardship_flag, grade/sub_grade/int_rate 사용 여부
+- 제외 확정: grade, sub_grade, int_rate, installment (D-012, sub_grade는 벤치마크로 사용)
+- 미결정 (4주차 분포 확인 후): hardship_flag
 - 한계: 공식 설명서가 없고, 참고한 사본은 제3자 자료라 우리 데이터와 100% 일치하는지 미확인.
   그래서 결측 비율과 상태별·연도별 분포로 교차 확인한다.
   loan_status 값의 정의는 설명서에 없음.
