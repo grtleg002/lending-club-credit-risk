@@ -224,3 +224,6 @@ __marimo__/
 
 data/
 *.csv
+
+# Claude Code 작업 지침 (개인용)
+CLAUDE.md

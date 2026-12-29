@@ -187,3 +187,14 @@
 - 영향/한계: 제외 9개 — avg_cur_bal·tot_cur_bal(→ tot_hi_cred_lim), total_bc_limit·bc_util(→ bc_open_to_buy), mo_sin_rcnt_tl(→ mo_sin_rcnt_rev_tl_op), num_tl_op_past_12m(→ acc_open_past_24mths), inq_last_6mths(→ mths_since_recent_inq), num_actv_rev_tl(→ num_rev_tl_bal_gt_0), credit_hist_mths(→ mo_sin_old_rev_tl_op). 범주형(home_ownership, purpose)은 상관 점검에서 빠졌다. IV는 병합 전 세분 구간 값이라 병합 후 다시 계산하고, 6주차 회귀 후 계수 부호로 다시 점검한다.
 - 상태: 확정
 - 관련 파일: notebooks/03_woe_iv_scorecard.ipynb (셀 5~7)
+
+### D-015 | 구간 병합 기준과 작은 결측 구간 처리
+- 날짜: 2026-12-30
+- 단계/주차: Phase 3 / 5주차
+- 결정: (1) 숫자형 변수는 부실률이 한 방향이 될 때까지 이웃 구간을 합치며, 부실률 차이가 작은 쪽과 합친다. (2) 결측을 뺀 구간의 최소 비중은 약 5%로 한다. (3) 결측은 별도 구간으로 두되, 부실이 100건 미만이면 WoE를 0(중립)으로 둔다. (4) 양 끝 경계는 -∞와 +∞로 연다.
+- 배경: 선택한 18개 중 숫자형 8개가 단조가 아니다. 결측 구간의 부실은 revol_util 5건(70건 중), mo_sin_rcnt_rev_tl_op·mo_sin_old_rev_tl_op 각 14건(61건 중)뿐이다.
+- 대안: 작은 결측 구간의 WoE를 그대로 사용 / 위험도가 비슷한 구간과 병합 / 중앙값 등으로 대체
+- 근거: 부실률이 비슷한 구간끼리 합치면 IV 손실이 작다. 부실이 5건, 14건이면 몇 건 차이로 WoE가 크게 바뀐다. WoE 0은 결측이라는 이유로 점수를 올리거나 내리지 않는다는 뜻이다. 양 끝을 열어야 학습 범위 밖의 값이 결측으로 처리되지 않는다.
+- 영향/한계: 부실 100건은 이 프로젝트에서 정한 기준이다. 결측에 실제 위험 신호가 있어도 반영하지 못하지만, 해당 건수가 매우 적다. 범주형 2개의 병합 기준은 따로 정한다.
+- 상태: 확정
+- 관련 파일: notebooks/03_woe_iv_scorecard.ipynb (셀 8~9)
