@@ -176,3 +176,14 @@
 - 영향/한계: 입력 후보 중 earliest_cr_line(날짜)·emp_length(문자열)는 숫자로 변환해야 한다. 지역 변수를 뺀 대가는 5주차에 addr_state의 IV를 참고용으로 계산해 보고서에 기록한다. 컬럼 설명서가 비공식 사본이라 일부 신용정보 컬럼의 산출 시점에는 추정이 포함된다.
 - 상태: 확정
 - 관련 파일: notebooks/02_preprocessing.ipynb (셀 4~8)
+
+### D-014 | 변수 선택 1차: IV 0.02 이상, 순위 상관 |r| 0.7 이상이면 IV가 높은 변수 유지 → 18개
+- 날짜: 2026-12-30
+- 단계/주차: Phase 3 / 5주차
+- 결정: 입력 후보 61개 중 학습 데이터 IV(10분위 세분 구간 기준)가 0.02 이상인 27개를 남기고, 숫자형 변수끼리 스피어만 순위 상관의 절댓값이 0.7 이상이면 IV가 높은 쪽을 남겨 18개를 선택한다. 선택은 IV 내림차순으로 보며 이미 선택된 변수와만 비교한다.
+- 배경: 61개 중 IV 0.1 이상은 fico_range_low(0.126)와 annual_inc(0.100) 둘이고, 0.5 초과(누수 의심)는 없다. 상위권의 한도·잔액 변수가 서로 강하게 상관된다(tot_hi_cred_lim–tot_cur_bal 0.976 등, |r| 0.7 이상 14쌍). 참고용 addr_state의 IV는 0.019다.
+- 대안: IV 기준만 적용(27개) / 상관 기준을 0.8로 완화 / 단계적 선택(stepwise)
+- 근거: IV 0.02 미만은 예측력이 거의 없다(개념 노트 기준표). 상관이 높은 변수를 함께 넣으면 다중공선성으로 회귀 계수가 불안정해지고 부호가 뒤집혀 스코어카드를 설명하기 어려워진다. 0.02와 0.7은 실무에서 흔히 쓰는 기준값이다.
+- 영향/한계: 제외 9개 — avg_cur_bal·tot_cur_bal(→ tot_hi_cred_lim), total_bc_limit·bc_util(→ bc_open_to_buy), mo_sin_rcnt_tl(→ mo_sin_rcnt_rev_tl_op), num_tl_op_past_12m(→ acc_open_past_24mths), inq_last_6mths(→ mths_since_recent_inq), num_actv_rev_tl(→ num_rev_tl_bal_gt_0), credit_hist_mths(→ mo_sin_old_rev_tl_op). 범주형(home_ownership, purpose)은 상관 점검에서 빠졌다. IV는 병합 전 세분 구간 값이라 병합 후 다시 계산하고, 6주차 회귀 후 계수 부호로 다시 점검한다.
+- 상태: 확정
+- 관련 파일: notebooks/03_woe_iv_scorecard.ipynb (셀 5~7)
